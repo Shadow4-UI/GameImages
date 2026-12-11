@@ -3,8 +3,7 @@
 Community backgrounds for the openOMSI loading screen live in [loading/](loading/).
 
 Upload the original PNG, JPEG or WebP with the photographer's nickname as the
-filename, for example `BusDriver.png`. Use `BusDriver_1.png`, `BusDriver_2.png`
-and so on for more photos by the same person. Keep the spelling and capitalization
+filename, for example `BusDriver.png`. Use `BusDriver_1.png` for another photo by the same person. Keep the spelling and capitalization
 of the nickname. The game displays `Foto da Comunidade by: "BusDriver"` for all
 of those files.
 
