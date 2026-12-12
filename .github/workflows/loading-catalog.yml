@@ -1,0 +1,40 @@
+name: Publish loading photo catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'loading/**'
+      - 'scripts/build_catalog.py'
+      - '.github/workflows/loading-catalog.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: loading-photo-catalog
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==12.1.1
+      - name: Publish optimized photos
+        run: |
+          git fetch origin catalog
+          git worktree add --detach "$RUNNER_TEMP/catalog" FETCH_HEAD
+          python scripts/build_catalog.py "$RUNNER_TEMP/catalog"
+          git -C "$RUNNER_TEMP/catalog" add manifest.json photos
+          if ! git -C "$RUNNER_TEMP/catalog" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/catalog" -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Publish loading photos from $(git rev-parse --short HEAD)"
+            git -C "$RUNNER_TEMP/catalog" push origin HEAD:catalog
+          fi
